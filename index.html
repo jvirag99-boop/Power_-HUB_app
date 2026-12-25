@@ -29,6 +29,15 @@ input,select{width:100%;padding:13px;background:#292929;color:white;border:1px s
 .muted{color:#aaa;font-size:13px}
 </style>
 </head>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#e32626">
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+  </script>
 <body>
 
 <header>
