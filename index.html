@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE POWER HUB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{background:#1b1b1b;padding:22px 16px;border-bottom:3px solid #e32626}
+header h1{margin:0;color:#ff3030;font-size:25px}
+header p{margin:6px 0 0;color:#aaa}
+main{padding:15px;padding-bottom:85px}
+h2{font-size:21px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#202020;padding:18px;border-radius:12px;border:1px solid #333}
+.card small{color:#aaa}
+.number{font-size:27px;font-weight:bold;color:#ff3939;margin-top:9px}
+nav{position:fixed;bottom:0;background:#1b1b1b;width:100%;display:flex;overflow-x:auto;border-top:1px solid #444}
+nav button{flex:1;min-width:75px;background:none;color:#bbb;border:0;padding:14px 5px;font-size:12px}
+nav button.active{color:#ff3939;border-top:3px solid #ff3030}
+input,select{width:100%;padding:13px;background:#292929;color:white;border:1px solid #555;border-radius:7px;margin:7px 0 13px}
+.action{background:#e32626;color:white;border:0;padding:13px;border-radius:7px;width:100%;font-weight:bold;margin:5px 0}
+.item{background:#242424;padding:14px;border-radius:9px;margin:10px 0}
+.item strong{color:#ff4444}
+.section{display:none}
+.section.active{display:block}
+.muted{color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>THE POWER HUB 💪</h1>
+<p>GYM MANAGEMENT SYSTEM</p>
+</header>
+
+<main>
+<section id="home" class="section active">
+<h2>Dashboard</h2>
+<div class="cards">
+<div class="card"><small>Total Members</small><div class="number" id="total">0</div></div>
+<div class="card"><small>Active Members</small><div class="number" id="active">0</div></div>
+<div class="card"><small>Expired Members</small><div class="number" id="expired">0</div></div>
+<div class="card"><small>Total Fees Collected</small><div class="number" id="income">₹0</div></div>
+</div>
+<h2>Welcome to The Power Hub</h2>
+<div class="item">Train Hard. Stay Strong. 💪</div>
+<h3>Membership Plans</h3>
+<div class="item">1 Month – ₹500</div>
+<div class="item">3 Months – ₹1,400</div>
+<div class="item">6 Months – ₹2,500</div>
+<div class="item">12 Months – ₹4,500</div>
+</section>
+
+<section id="members" class="section">
+<h2>Member Management</h2>
+<input id="name" placeholder="Member Name">
+<input id="phone" placeholder="Mobile Number" type="tel">
+<select id="plan">
+<option value="500">1 Month - ₹500</option>
+<option value="1400">3 Months - ₹1400</option>
+<option value="2500">6 Months - ₹2500</option>
+<option value="4500">12 Months - ₹4500</option>
+</select>
+<input id="join" type="date">
+<button class="action" onclick="addMember()">ADD MEMBER</button>
+<h3>All Members</h3>
+<div id="memberList"></div>
+</section>
+
+<section id="fees" class="section">
+<h2>Fees Management</h2>
+<div class="item">Total Fees Collected: <strong id="feeTotal">₹0</strong></div>
+<div id="feeList"></div>
+</section>
+
+<section id="workout" class="section">
+<h2>Workout Tracker</h2>
+<input id="exercise" placeholder="Exercise Name">
+<input id="sets" type="number" placeholder="Sets">
+<input id="reps" type="number" placeholder="Reps">
+<input id="weight" type="number" placeholder="Weight (kg)">
+<button class="action" onclick="addWorkout()">SAVE WORKOUT</button>
+<div id="workoutList"></div>
+</section>
+
+<section id="diet" class="section">
+<h2>Vegetarian Diet Plans</h2>
+<div class="item"><strong>Breakfast</strong><p>Oats, milk, almonds and fruit.</p></div>
+<div class="item"><strong>Lunch</strong><p>Roti, dal, paneer and salad.</p></div>
+<div class="item"><strong>Evening</strong><p>Roasted chana, sattu and fruit.</p></div>
+<div class="item"><strong>Dinner</strong><p>Paneer, roti and vegetables.</p></div>
+<p class="muted">Diet quantities should be customized according to member goals.</p>
+</section>
+
+<section id="bmi" class="section">
+<h2>BMI Calculator</h2>
+<input id="height" type="number" placeholder="Height in cm">
+<input id="bweight" type="number" placeholder="Weight in kg">
+<button class="action" onclick="calculateBMI()">CALCULATE BMI</button>
+<div class="item" id="bmiResult">Your BMI will appear here.</div>
+</section>
+</main>
+
+<nav>
+<button class="active" onclick="show('home',this)">Home</button>
+<button onclick="show('members',this)">Members</button>
+<button onclick="show('fees',this)">Fees</button>
+<button onclick="show('workout',this)">Workout</button>
+<button onclick="show('diet',this)">Diet</button>
+<button onclick="show('bmi',this)">BMI</button>
+</nav>
+
+<script>
+let members=JSON.parse(localStorage.getItem('phMembers')||'[]');
+let workouts=JSON.parse(localStorage.getItem('phWorkouts')||'[]');
+
+function save(){
+localStorage.setItem('phMembers',JSON.stringify(members));
+localStorage.setItem('phWorkouts',JSON.stringify(workouts));
+render();
+}
+
+function show(id,btn){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+render();
+}
+
+function addMember(){
+let n=document.getElementById('name').value.trim();
+let p=document.getElementById('phone').value.trim();
+let price=Number(document.getElementById('plan').value);
+let date=document.getElementById('join').value;
+if(!n||!p||!date){alert('Please fill all details');return}
+let months=price===500?1:price===1400?3:price===2500?6:12;
+let expiry=new Date(date+'T12:00:00');
+expiry.setMonth(expiry.getMonth()+months);
+members.push({id:Date.now(),name:n,phone:p,price,date,expiry:expiry.toISOString().slice(0,10)});
+save();
+document.getElementById('name').value='';
+document.getElementById('phone').value='';
+alert('Member added!');
+}
+
+function render(){
+let today=new Date().toISOString().slice(0,10);
+let active=members.filter(m=>m.expiry>=today);
+document.getElementById('total').textContent=members.length;
+document.getElementById('active').textContent=active.length;
+document.getElementById('expired').textContent=members.length-active.length;
+let total=members.reduce((s,m)=>s+Number(m.price),0);
+document.getElementById('income').textContent='₹'+total;
+document.getElementById('feeTotal').textContent='₹'+total;
+
+document.getElementById('memberList').innerHTML=members.map(m=>`
+<div class="item"><strong>${escapeHTML(m.name)}</strong>
+<p>Phone: ${escapeHTML(m.phone)}</p>
+<p>Plan: ₹${m.price}</p>
+<p>Expiry: ${m.expiry}</p>
+<p>${m.expiry>=today?'🟢 Active':'🔴 Expired'}</p>
+<button class="action" onclick="removeMember(${m.id})">DELETE MEMBER</button></div>`).join('')||'No members added yet';
+
+document.getElementById('feeList').innerHTML=members.map(m=>`
+<div class="item">${escapeHTML(m.name)} – ₹${m.price} <span class="muted">${m.date}</span></div>`).join('');
+
+document.getElementById('workoutList').innerHTML=workouts.map(w=>`
+<div class="item"><strong>${escapeHTML(w.exercise)}</strong>
+<p>${w.sets} Sets × ${w.reps} Reps × ${w.weight} kg</p>
+</div>`).join('');
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function removeMember(id){
+if(confirm('Delete this member?')){
+members=members.filter(m=>m.id!==id);
+save();
+}
+}
+
+function addWorkout(){
+let exercise=document.getElementById('exercise').value.trim();
+let sets=document.getElementById('sets').value;
+let reps=document.getElementById('reps').value;
+let weight=document.getElementById('weight').value;
+if(!exercise||!sets||!reps){alert('Fill workout details');return}
+workouts.push({exercise,sets,reps,weight});
+save();
+document.getElementById('exercise').value='';
+alert('Workout saved!');
+}
+
+function calculateBMI(){
+let h=Number(document.getElementById('height').value)/100;
+let w=Number(document.getElementById('bweight').value);
+if(!h||!w){alert('Enter height and weight');return}
+let bmi=(w/(h*h)).toFixed(1);
+let category=bmi<18.5?'Underweight':bmi<25?'Normal':bmi<30?'Overweight':'Obesity range';
+document.getElementById('bmiResult').innerHTML='BMI: <strong>'+bmi+'</strong><p>'+category+'</p>';
+}
+render();
+</script>
+</body>
+</html>
