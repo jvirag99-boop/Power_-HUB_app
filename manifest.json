@@ -1,0 +1,12 @@
+
+{
+  "name": "THE POWER HUB",
+  "short_name": "POWER HUB",
+  "description": "The Power Hub Gym Management App",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#e32626",
+  "orientation": "portrait"
+}
