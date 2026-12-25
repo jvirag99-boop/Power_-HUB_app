@@ -2,11 +2,25 @@
 {
   "name": "THE POWER HUB",
   "short_name": "POWER HUB",
-  "description": "The Power Hub Gym Management App",
+  "description": "THE POWER HUB Gym Management App",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#101010",
   "theme_color": "#e32626",
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
